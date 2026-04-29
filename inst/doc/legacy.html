@@ -1,0 +1,1765 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Legacy Binary Dosage Formats (Formats 1-4)</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Legacy Binary Dosage Formats (Formats
+1-4)</h1>
+
+
+<div id="TOC">
+<ul>
+<li><a href="#introduction" id="toc-introduction">Introduction</a></li>
+<li><a href="#legacy-file-formats" id="toc-legacy-file-formats">Legacy
+File Formats</a>
+<ul>
+<li><a href="#formats-1-2-and-3-three-file-layout" id="toc-formats-1-2-and-3-three-file-layout">Formats 1, 2, and 3
+(three-file layout)</a>
+<ul>
+<li><a href="#format-1" id="toc-format-1">Format 1</a></li>
+<li><a href="#format-2" id="toc-format-2">Format 2</a></li>
+<li><a href="#format-3" id="toc-format-3">Format 3</a></li>
+</ul></li>
+<li><a href="#format-4-single-file-layout" id="toc-format-4-single-file-layout">Format 4 (single-file
+layout)</a></li>
+<li><a href="#compressed-storage-subformats-x.2-and-x.4" id="toc-compressed-storage-subformats-x.2-and-x.4">Compressed storage
+(subformats x.2 and x.4)</a></li>
+</ul></li>
+<li><a href="#functions-overview" id="toc-functions-overview">Functions
+Overview</a></li>
+<li><a href="#converting-vcf-files" id="toc-converting-vcf-files">Converting VCF Files</a>
+<ul>
+<li><a href="#example-files" id="toc-example-files">Example
+files</a></li>
+<li><a href="#basic-conversion" id="toc-basic-conversion">Basic
+conversion</a></li>
+<li><a href="#compressed-vcf-files" id="toc-compressed-vcf-files">Compressed VCF files</a></li>
+<li><a href="#other-vcf-formats" id="toc-other-vcf-formats">Other VCF
+formats</a></li>
+<li><a href="#snpidformat-option" id="toc-snpidformat-option">snpidformat option</a></li>
+<li><a href="#bdoptions-calculating-per-snp-statistics" id="toc-bdoptions-calculating-per-snp-statistics">bdoptions —
+calculating per-SNP statistics</a></li>
+</ul></li>
+<li><a href="#converting-gen-files" id="toc-converting-gen-files">Converting GEN Files</a>
+<ul>
+<li><a href="#parameters" id="toc-parameters">Parameters</a></li>
+<li><a href="#example-files-1" id="toc-example-files-1">Example
+files</a></li>
+<li><a href="#snpcolumns" id="toc-snpcolumns">snpcolumns</a></li>
+<li><a href="#impformat" id="toc-impformat">impformat</a></li>
+<li><a href="#gz" id="toc-gz">gz</a></li>
+</ul></li>
+<li><a href="#merging-legacy-binary-dosage-files" id="toc-merging-legacy-binary-dosage-files">Merging Legacy Binary Dosage
+Files</a>
+<ul>
+<li><a href="#parameters-1" id="toc-parameters-1">Parameters</a></li>
+<li><a href="#example" id="toc-example">Example</a></li>
+</ul></li>
+<li><a href="#reading-legacy-binary-dosage-files" id="toc-reading-legacy-binary-dosage-files">Reading Legacy Binary Dosage
+Files</a>
+<ul>
+<li><a href="#getbdinfo" id="toc-getbdinfo">getbdinfo</a></li>
+<li><a href="#bdapply" id="toc-bdapply">bdapply</a></li>
+<li><a href="#getsnp" id="toc-getsnp">getsnp</a></li>
+</ul></li>
+<li><a href="#working-directly-with-vcf-and-gen-files" id="toc-working-directly-with-vcf-and-gen-files">Working Directly with
+VCF and GEN Files</a>
+<ul>
+<li><a href="#vcf-files" id="toc-vcf-files">VCF files</a></li>
+<li><a href="#gen-files" id="toc-gen-files">GEN files</a></li>
+</ul></li>
+<li><a href="#full-workflow-example" id="toc-full-workflow-example">Full
+Workflow Example</a></li>
+</ul>
+</div>
+
+<div id="introduction" class="section level1">
+<h1>Introduction</h1>
+<p>The BinaryDosage package was originally developed to convert VCF and
+GEN files produced by imputation servers into a compact binary format
+suitable for genome-wide association and gene-environment interaction
+analyses. This document covers the original binary dosage formats
+(formats 1–4), the functions used to create and read them, and the
+workflow for applying analyses across all SNPs in a file.</p>
+<p><strong>Current recommendation:</strong> New work should use Format 5
+via <code>vcftobd</code>. Format 5 uses per-SNP gzip compression and
+stores all metadata in a companion <code>.bdinfo</code> file, making it
+better suited for large modern datasets. See the vignette <em>Using
+Format 5 Binary Dosage Files</em> for details.</p>
+<p>The legacy formats remain fully supported and all files created with
+earlier versions of BinaryDosage are compatible with the current
+package.</p>
+<hr />
+</div>
+<div id="legacy-file-formats" class="section level1">
+<h1>Legacy File Formats</h1>
+<p>Each binary dosage data set stores the following information:</p>
+<ul>
+<li><strong>Sample information</strong>: family ID and subject ID</li>
+<li><strong>SNP information</strong>: chromosome, SNP ID, genomic
+location, reference allele, alternate allele</li>
+<li><strong>Genetic data</strong>: dosage values and genotype
+probabilities Pr(<em>g</em>=0), Pr(<em>g</em>=1), Pr(<em>g</em>=2)</li>
+</ul>
+<div id="formats-1-2-and-3-three-file-layout" class="section level2">
+<h2>Formats 1, 2, and 3 (three-file layout)</h2>
+<p>Formats 1, 2, and 3 split data across three files:</p>
+<ul>
+<li><strong>Binary dosage file</strong> — the genetic data</li>
+<li><strong>Family file</strong> — subject IDs (saved with
+<code>saveRDS</code>)</li>
+<li><strong>Map file</strong> — SNP information (saved with
+<code>saveRDS</code>)</li>
+</ul>
+<div id="format-1" class="section level3">
+<h3>Format 1</h3>
+<p>Format 1 has an 8-byte header consisting of a magic word followed by
+a subformat indicator.</p>
+<ul>
+<li><strong>Subformat 1.1</strong> stores only dosage. Values are
+multiplied by 0x7ffe (32,766) and stored as unsigned 16-bit integers.
+Missing = 0xffff.</li>
+<li><strong>Subformat 1.2</strong> stores Pr(<em>g</em>=1) and
+Pr(<em>g</em>=2). Values are multiplied by 0xfffe (65,534). Missing =
+0xffff.</li>
+</ul>
+</div>
+<div id="format-2" class="section level3">
+<h3>Format 2</h3>
+<p>Format 2 uses the same 8-byte header as Format 1 but multiplies
+values by 20,000 (0x4e20) rather than 0x7ffe. This was adopted when it
+was found that imputation programs report values to only 3–4 decimal
+places and it was desirable to reproduce those values exactly. Missing =
+0xffff.</p>
+<ul>
+<li><strong>Subformat 2.1</strong> stores only dosage.</li>
+<li><strong>Subformat 2.2</strong> stores Pr(<em>g</em>=1) and
+Pr(<em>g</em>=2).</li>
+</ul>
+</div>
+<div id="format-3" class="section level3">
+<h3>Format 3</h3>
+<p>Format 3 extends the Format 2 header to include validation
+information.</p>
+<ul>
+<li><strong>Subformats 3.1 and 3.2</strong> add the number of subjects
+and SNPs to the header to prevent mismatched family/map files.</li>
+<li><strong>Subformats 3.3 and 3.4</strong> add MD5 hashes of the family
+and map data frames for the same purpose.</li>
+<li><strong>Subformats 3.2 and 3.4</strong> use the compressed storage
+scheme described below.</li>
+</ul>
+</div>
+</div>
+<div id="format-4-single-file-layout" class="section level2">
+<h2>Format 4 (single-file layout)</h2>
+<p>Format 4 embeds the family and map data directly in the binary dosage
+file header, eliminating the need for separate files. The header is
+followed by the family data, then the map data, and then the genotype
+data. Format 4 is the recommended legacy format and is the default for
+all conversion functions.</p>
+<ul>
+<li><strong>Subformats 4.1 and 4.3</strong> store one dosage value per
+subject per SNP (same encoding as 2.1).</li>
+<li><strong>Subformats 4.2 and 4.4</strong> store dosage and genotype
+probabilities.</li>
+</ul>
+<p>Format 4 can also store optional per-SNP statistics in the
+header:</p>
+<ul>
+<li>Alternate allele frequency</li>
+<li>Minor allele frequency</li>
+<li>Average call rate</li>
+<li>Imputation r-squared</li>
+</ul>
+</div>
+<div id="compressed-storage-subformats-x.2-and-x.4" class="section level2">
+<h2>Compressed storage (subformats x.2 and x.4)</h2>
+<p>Knowing that Pr(<em>g</em>=0) + Pr(<em>g</em>=1) + Pr(<em>g</em>=2) =
+1 and <em>d</em> = Pr(<em>g</em>=1) + 2·Pr(<em>g</em>=2), only two
+values are needed to recover all four. For most subjects, either
+Pr(<em>g</em>=0) or Pr(<em>g</em>=2) is zero, so the dosage alone is
+sufficient:</p>
+<p><span class="math display">\[
+\Pr(g=1) = \begin{cases} d &amp; \Pr(g=2)=0,\ d \le 1 \\ 2-d &amp;
+\Pr(g=0)=0,\ d &gt; 1 \end{cases}
+\]</span></p>
+<p>The 16th bit of each stored dosage value is used as a flag: 0 means
+the above formula applies; 1 means an explicit Pr(<em>g</em>=1) value
+follows. If both Pr(<em>g</em>=0) and Pr(<em>g</em>=2) are non-zero,
+three values (dosage, Pr(<em>g</em>=0), Pr(<em>g</em>=2)) are written.
+This approach typically requires 2.2–2.4 bytes per subject per SNP.</p>
+<hr />
+</div>
+</div>
+<div id="functions-overview" class="section level1">
+<h1>Functions Overview</h1>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>vcftobdlegacy</code></td>
+<td>Convert a VCF file to a legacy binary dosage file</td>
+</tr>
+<tr class="even">
+<td><code>gentobd</code></td>
+<td>Convert a GEN (Impute2) file to a legacy binary dosage file</td>
+</tr>
+<tr class="odd">
+<td><code>bdmerge</code></td>
+<td>Merge multiple legacy binary dosage files by subject</td>
+</tr>
+<tr class="even">
+<td><code>getbdinfo</code></td>
+<td>Load metadata for a legacy binary dosage file</td>
+</tr>
+<tr class="odd">
+<td><code>getvcfinfo</code></td>
+<td>Load metadata for a VCF file</td>
+</tr>
+<tr class="even">
+<td><code>getgeninfo</code></td>
+<td>Load metadata for a GEN file</td>
+</tr>
+<tr class="odd">
+<td><code>bdapply</code></td>
+<td>Apply a function to every SNP in a legacy binary dosage file</td>
+</tr>
+<tr class="even">
+<td><code>vcfapply</code></td>
+<td>Apply a function to every SNP in a VCF file</td>
+</tr>
+<tr class="odd">
+<td><code>genapply</code></td>
+<td>Apply a function to every SNP in a GEN file</td>
+</tr>
+<tr class="even">
+<td><code>getsnp</code></td>
+<td>Extract dosage and genotype probabilities for one SNP</td>
+</tr>
+</tbody>
+</table>
+<hr />
+</div>
+<div id="converting-vcf-files" class="section level1">
+<h1>Converting VCF Files</h1>
+<p>The <code>vcftobdlegacy</code> function converts VCF files to the
+legacy binary dosage format. The default output format is 4 (single
+file, all metadata embedded).</p>
+<div id="example-files" class="section level2">
+<h2>Example files</h2>
+<p>The package includes representative VCF files modelled on output from
+the Michigan Imputation Server (minimac). The following code locates
+them.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>vcf1afile <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;set1a.vcf&quot;</span>, <span class="at">package =</span> <span class="st">&quot;BinaryDosage&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>vcf1ainfo <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;set1a.info&quot;</span>, <span class="at">package =</span> <span class="st">&quot;BinaryDosage&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>vcf1bfile <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;set1b.vcf&quot;</span>, <span class="at">package =</span> <span class="st">&quot;BinaryDosage&quot;</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>vcf1binfo <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;set1b.info&quot;</span>, <span class="at">package =</span> <span class="st">&quot;BinaryDosage&quot;</span>)</span></code></pre></div>
+<p>These sets contain:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Set</th>
+<th>Subjects</th>
+<th>SNPs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1a</td>
+<td>60</td>
+<td>10</td>
+</tr>
+<tr class="even">
+<td>1b</td>
+<td>40</td>
+<td>10</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="basic-conversion" class="section level2">
+<h2>Basic conversion</h2>
+<p>Pass the VCF file name to <code>vcftobdlegacy</code>. An optional
+imputation information file (e.g., from minimac) can be appended to the
+<code>vcffiles</code> vector to embed per-SNP statistics.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>bdfile1a <span class="ot">&lt;-</span> <span class="fu">tempfile</span>()</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>bdfile1b <span class="ot">&lt;-</span> <span class="fu">tempfile</span>()</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co"># Without information file</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="fu">vcftobdlegacy</span>(<span class="at">vcffiles =</span> vcf1afile, <span class="at">bdfiles =</span> bdfile1a)</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co"># With information file — embeds aaf, maf, avgcall, rsq in the header</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="fu">vcftobdlegacy</span>(<span class="at">vcffiles =</span> <span class="fu">c</span>(vcf1bfile, vcf1binfo), <span class="at">bdfiles =</span> bdfile1b)</span></code></pre></div>
+</div>
+<div id="compressed-vcf-files" class="section level2">
+<h2>Compressed VCF files</h2>
+<p>Add <code>gz = TRUE</code> for gzip-compressed VCF files. The
+information file, if provided, must remain uncompressed.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>vcf1agzfile <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;set1a.vcf.gz&quot;</span>, <span class="at">package =</span> <span class="st">&quot;BinaryDosage&quot;</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>bdfile1a_gz <span class="ot">&lt;-</span> <span class="fu">tempfile</span>()</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="fu">vcftobdlegacy</span>(<span class="at">vcffiles =</span> vcf1agzfile, <span class="at">bdfiles =</span> bdfile1a_gz, <span class="at">gz =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+</div>
+<div id="other-vcf-formats" class="section level2">
+<h2>Other VCF formats</h2>
+<p><code>vcftobdlegacy</code> reads the FORMAT field of each SNP and
+looks for the DS (dosage) and GP (genotype probabilities) entries. Files
+that contain only one of these are handled automatically.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>vcf2afile <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;set2a.vcf&quot;</span>, <span class="at">package =</span> <span class="st">&quot;BinaryDosage&quot;</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>bdfile2a <span class="ot">&lt;-</span> <span class="fu">tempfile</span>()</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="fu">vcftobdlegacy</span>(<span class="at">vcffiles =</span> vcf2afile, <span class="at">bdfiles =</span> bdfile2a)</span></code></pre></div>
+</div>
+<div id="snpidformat-option" class="section level2">
+<h2>snpidformat option</h2>
+<p>The <code>snpidformat</code> parameter controls how SNP IDs are
+stored.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Value</th>
+<th>Stored ID</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0 (default)</td>
+<td>ID from the VCF file</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td><code>chr:pos</code></td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td><code>chr:pos:ref:alt</code></td>
+</tr>
+<tr class="even">
+<td>-1</td>
+<td>Not stored; reconstructed as <code>chr:pos:ref:alt</code> on
+read</td>
+</tr>
+</tbody>
+</table>
+<p>Setting <code>snpidformat = -1</code> reduces file size when SNP IDs
+are not needed.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>vcf1brsfile <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;set1b_rssnp.vcf&quot;</span>, <span class="at">package =</span> <span class="st">&quot;BinaryDosage&quot;</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>bdfile_id0  <span class="ot">&lt;-</span> <span class="fu">tempfile</span>()</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>bdfile_id1  <span class="ot">&lt;-</span> <span class="fu">tempfile</span>()</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>bdfile_id2  <span class="ot">&lt;-</span> <span class="fu">tempfile</span>()</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>bdfile_idm1 <span class="ot">&lt;-</span> <span class="fu">tempfile</span>()</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="fu">vcftobdlegacy</span>(<span class="at">vcffiles =</span> vcf1brsfile, <span class="at">bdfiles =</span> bdfile_id0)</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="fu">vcftobdlegacy</span>(<span class="at">vcffiles =</span> vcf1brsfile, <span class="at">bdfiles =</span> bdfile_id1, <span class="at">snpidformat =</span> <span class="dv">1</span><span class="dt">L</span>)</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="fu">vcftobdlegacy</span>(<span class="at">vcffiles =</span> vcf1brsfile, <span class="at">bdfiles =</span> bdfile_id2, <span class="at">snpidformat =</span> <span class="dv">2</span><span class="dt">L</span>)</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="fu">vcftobdlegacy</span>(<span class="at">vcffiles =</span> vcf1brsfile, <span class="at">bdfiles =</span> bdfile_idm1, <span class="at">snpidformat =</span> <span class="sc">-</span><span class="dv">1</span><span class="dt">L</span>)</span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>snpnames <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a>  <span class="at">format0  =</span> <span class="fu">getbdinfo</span>(bdfile_id0)<span class="sc">$</span>snps<span class="sc">$</span>snpid,</span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a>  <span class="at">format1  =</span> <span class="fu">getbdinfo</span>(bdfile_id1)<span class="sc">$</span>snps<span class="sc">$</span>snpid,</span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>  <span class="at">format2  =</span> <span class="fu">getbdinfo</span>(bdfile_id2)<span class="sc">$</span>snps<span class="sc">$</span>snpid,</span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a>  <span class="at">formatm1 =</span> <span class="fu">getbdinfo</span>(bdfile_idm1)<span class="sc">$</span>snps<span class="sc">$</span>snpid</span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a>)</span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(snpnames, <span class="at">caption =</span> <span class="st">&quot;SNP IDs by snpidformat&quot;</span>)</span></code></pre></div>
+<table>
+<caption>SNP IDs by snpidformat</caption>
+<thead>
+<tr class="header">
+<th align="left">format0</th>
+<th align="left">format1</th>
+<th align="left">format2</th>
+<th align="left">formatm1</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">1:10000:C:A</td>
+<td align="left">1:10000</td>
+<td align="left">1:10000:C:A</td>
+<td align="left">1:10000:C:A</td>
+</tr>
+<tr class="even">
+<td align="left">1:11000:T:C</td>
+<td align="left">1:11000</td>
+<td align="left">1:11000:T:C</td>
+<td align="left">1:11000:T:C</td>
+</tr>
+<tr class="odd">
+<td align="left">1:12000:T:C</td>
+<td align="left">1:12000</td>
+<td align="left">1:12000:T:C</td>
+<td align="left">1:12000:T:C</td>
+</tr>
+<tr class="even">
+<td align="left">1:13000:T:C</td>
+<td align="left">1:13000</td>
+<td align="left">1:13000:T:C</td>
+<td align="left">1:13000:T:C</td>
+</tr>
+<tr class="odd">
+<td align="left">1:14000:G:C</td>
+<td align="left">1:14000</td>
+<td align="left">1:14000:G:C</td>
+<td align="left">1:14000:G:C</td>
+</tr>
+<tr class="even">
+<td align="left">1:15000:A:C</td>
+<td align="left">1:15000</td>
+<td align="left">1:15000:A:C</td>
+<td align="left">1:15000:A:C</td>
+</tr>
+<tr class="odd">
+<td align="left">1:16000:G:A</td>
+<td align="left">1:16000</td>
+<td align="left">1:16000:G:A</td>
+<td align="left">1:16000:G:A</td>
+</tr>
+<tr class="even">
+<td align="left">1:17000:C:A</td>
+<td align="left">1:17000</td>
+<td align="left">1:17000:C:A</td>
+<td align="left">1:17000:C:A</td>
+</tr>
+<tr class="odd">
+<td align="left">1:18000:C:G</td>
+<td align="left">1:18000</td>
+<td align="left">1:18000:C:G</td>
+<td align="left">1:18000:C:G</td>
+</tr>
+<tr class="even">
+<td align="left">1:19000:T:G</td>
+<td align="left">1:19000</td>
+<td align="left">1:19000:T:G</td>
+<td align="left">1:19000:T:G</td>
+</tr>
+<tr class="odd">
+<td align="left">rs12345</td>
+<td align="left">1:20000</td>
+<td align="left">1:20000:A:G</td>
+<td align="left">1:20000:A:G</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="bdoptions-calculating-per-snp-statistics" class="section level2">
+<h2>bdoptions — calculating per-SNP statistics</h2>
+<p>When converting without an information file, <code>bdoptions</code>
+can trigger on-the-fly calculation of alternate allele frequency
+(<code>&quot;aaf&quot;</code>), minor allele frequency (<code>&quot;maf&quot;</code>), and
+an estimated imputation r-squared (<code>&quot;rsq&quot;</code>).</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>bdfile1a_calc <span class="ot">&lt;-</span> <span class="fu">tempfile</span>()</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">vcftobdlegacy</span>(<span class="at">vcffiles =</span> vcf1afile, <span class="at">bdfiles =</span> bdfile1a_calc,</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>              <span class="at">bdoptions =</span> <span class="fu">c</span>(<span class="st">&quot;aaf&quot;</span>, <span class="st">&quot;maf&quot;</span>, <span class="st">&quot;rsq&quot;</span>))</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt; [1] 0</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>bdcalcinfo <span class="ot">&lt;-</span> <span class="fu">getbdinfo</span>(bdfile1a_calc)</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">data.frame</span>(bdcalcinfo<span class="sc">$</span>snpinfo),</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>             <span class="at">caption =</span> <span class="st">&quot;Calculated per-SNP statistics&quot;</span>, <span class="at">digits =</span> <span class="dv">3</span>)</span></code></pre></div>
+<table>
+<caption>Calculated per-SNP statistics</caption>
+<thead>
+<tr class="header">
+<th align="right">aaf</th>
+<th align="right">maf</th>
+<th align="right">rsq</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">0.347</td>
+<td align="right">0.347</td>
+<td align="right">0.956</td>
+</tr>
+<tr class="even">
+<td align="right">0.016</td>
+<td align="right">0.016</td>
+<td align="right">0.434</td>
+</tr>
+<tr class="odd">
+<td align="right">0.265</td>
+<td align="right">0.265</td>
+<td align="right">0.933</td>
+</tr>
+<tr class="even">
+<td align="right">0.297</td>
+<td align="right">0.297</td>
+<td align="right">0.952</td>
+</tr>
+<tr class="odd">
+<td align="right">0.204</td>
+<td align="right">0.204</td>
+<td align="right">0.970</td>
+</tr>
+<tr class="even">
+<td align="right">0.524</td>
+<td align="right">0.476</td>
+<td align="right">0.955</td>
+</tr>
+<tr class="odd">
+<td align="right">0.425</td>
+<td align="right">0.425</td>
+<td align="right">0.951</td>
+</tr>
+<tr class="even">
+<td align="right">0.443</td>
+<td align="right">0.443</td>
+<td align="right">0.948</td>
+</tr>
+<tr class="odd">
+<td align="right">0.265</td>
+<td align="right">0.265</td>
+<td align="right">0.927</td>
+</tr>
+<tr class="even">
+<td align="right">0.245</td>
+<td align="right">0.245</td>
+<td align="right">0.964</td>
+</tr>
+</tbody>
+</table>
+<hr />
+</div>
+</div>
+<div id="converting-gen-files" class="section level1">
+<h1>Converting GEN Files</h1>
+<p>GEN files are produced by the Impute2 imputation software. They are
+text files with more variable formatting than VCF, so
+<code>gentobd</code> exposes several parameters to handle different
+layouts.</p>
+<div id="parameters" class="section level2">
+<h2>Parameters</h2>
+<table>
+<colgroup>
+<col width="45%" />
+<col width="54%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>genfiles</code></td>
+<td>GEN file name and optional sample file name</td>
+</tr>
+<tr class="even">
+<td><code>snpcolumns</code></td>
+<td>Column positions for chromosome, SNP ID, location, reference,
+alternate</td>
+</tr>
+<tr class="odd">
+<td><code>startcolumn</code></td>
+<td>Column where genotype probabilities begin (default 6)</td>
+</tr>
+<tr class="even">
+<td><code>impformat</code></td>
+<td>Number of values per subject: 1=dosage only, 2=Pr(g=0)+Pr(g=1),
+3=all three</td>
+</tr>
+<tr class="odd">
+<td><code>chromosome</code></td>
+<td>Chromosome value when not present in the file</td>
+</tr>
+<tr class="even">
+<td><code>header</code></td>
+<td>Logical vector indicating whether GEN and sample files have
+headers</td>
+</tr>
+<tr class="odd">
+<td><code>gz</code></td>
+<td>TRUE if the GEN file is gzip-compressed</td>
+</tr>
+<tr class="even">
+<td><code>sep</code></td>
+<td>Column separator</td>
+</tr>
+<tr class="odd">
+<td><code>bdfiles</code></td>
+<td>Output binary dosage file name(s)</td>
+</tr>
+<tr class="even">
+<td><code>format</code></td>
+<td>Output binary dosage format (default 4)</td>
+</tr>
+<tr class="odd">
+<td><code>subformat</code></td>
+<td>Output subformat</td>
+</tr>
+<tr class="even">
+<td><code>snpidformat</code></td>
+<td>How to store the SNP ID</td>
+</tr>
+<tr class="odd">
+<td><code>bdoptions</code></td>
+<td>Additional per-SNP statistics to calculate</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="example-files-1" class="section level2">
+<h2>Example files</h2>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>gen3afile   <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;set3a.imp&quot;</span>,    <span class="at">package =</span> <span class="st">&quot;BinaryDosage&quot;</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>gen3asample <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;set3a.sample&quot;</span>, <span class="at">package =</span> <span class="st">&quot;BinaryDosage&quot;</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>gen3bfile   <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;set3b.imp&quot;</span>,    <span class="at">package =</span> <span class="st">&quot;BinaryDosage&quot;</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>gen3bsample <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;set3b.sample&quot;</span>, <span class="at">package =</span> <span class="st">&quot;BinaryDosage&quot;</span>)</span></code></pre></div>
+<p>The example GEN files have no chromosome column; the first column is
+<code>--</code> and the SNP ID encodes the chromosome as
+<code>chr:pos:ref:alt</code>. Setting
+<code>snpcolumns = c(0L, 2L:5L)</code> tells <code>gentobd</code> to
+extract the chromosome from the SNP ID.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>bdfile3a <span class="ot">&lt;-</span> <span class="fu">tempfile</span>()</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>bdfile3b <span class="ot">&lt;-</span> <span class="fu">tempfile</span>()</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="fu">gentobd</span>(<span class="at">genfiles =</span> <span class="fu">c</span>(gen3afile, gen3asample),</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>        <span class="at">snpcolumns =</span> <span class="fu">c</span>(<span class="dv">0</span><span class="dt">L</span>, <span class="dv">2</span><span class="dt">L</span><span class="sc">:</span><span class="dv">5</span><span class="dt">L</span>),</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>        <span class="at">bdfiles =</span> bdfile3a)</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="fu">gentobd</span>(<span class="at">genfiles =</span> <span class="fu">c</span>(gen3bfile, gen3bsample),</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>        <span class="at">snpcolumns =</span> <span class="fu">c</span>(<span class="dv">0</span><span class="dt">L</span>, <span class="dv">2</span><span class="dt">L</span><span class="sc">:</span><span class="dv">5</span><span class="dt">L</span>),</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a>        <span class="at">bdfiles =</span> bdfile3b)</span></code></pre></div>
+</div>
+<div id="snpcolumns" class="section level2">
+<h2>snpcolumns</h2>
+<p>The five values in <code>snpcolumns</code> give the column indices
+for chromosome, SNP ID, location, reference, and alternate allele
+respectively.</p>
+<ul>
+<li>Use <code>0L</code> for chromosome to extract it from the SNP
+ID.</li>
+<li>Use <code>-1L</code> for chromosome and supply
+<code>chromosome = &quot;1&quot;</code> to assign a fixed value.</li>
+</ul>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>gen3bchrfile <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;set3b.chr.imp&quot;</span>, <span class="at">package =</span> <span class="st">&quot;BinaryDosage&quot;</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>bdfile3b_chr <span class="ot">&lt;-</span> <span class="fu">tempfile</span>()</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co"># chromosome is in column 1, SNP ID in column 2, location in column 3, etc.</span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="fu">gentobd</span>(<span class="at">genfiles =</span> <span class="fu">c</span>(gen3bchrfile, gen3bsample), <span class="at">bdfiles =</span> bdfile3b_chr)</span></code></pre></div>
+</div>
+<div id="impformat" class="section level2">
+<h2>impformat</h2>
+<p>Use <code>impformat</code> when the file stores fewer than three
+probability values per subject.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>gen2bfile   <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;set2b.imp&quot;</span>,    <span class="at">package =</span> <span class="st">&quot;BinaryDosage&quot;</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>sample2bfile <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;set2b.sample&quot;</span>, <span class="at">package =</span> <span class="st">&quot;BinaryDosage&quot;</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>bdfile2b <span class="ot">&lt;-</span> <span class="fu">tempfile</span>()</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="fu">gentobd</span>(<span class="at">genfiles =</span> <span class="fu">c</span>(gen2bfile, sample2bfile),</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>        <span class="at">snpcolumns =</span> <span class="fu">c</span>(<span class="dv">1</span><span class="dt">L</span>, <span class="dv">3</span><span class="dt">L</span>, <span class="dv">2</span><span class="dt">L</span>, <span class="dv">4</span><span class="dt">L</span>, <span class="dv">5</span><span class="dt">L</span>),</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>        <span class="at">impformat =</span> <span class="dv">1</span><span class="dt">L</span>,</span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a>        <span class="at">bdfiles =</span> bdfile2b)</span></code></pre></div>
+</div>
+<div id="gz" class="section level2">
+<h2>gz</h2>
+<p>Add <code>gz = TRUE</code> for compressed GEN files. The sample file
+must not be compressed.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>gen4bgzfile  <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;set4b.imp.gz&quot;</span>, <span class="at">package =</span> <span class="st">&quot;BinaryDosage&quot;</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>sample4bfile <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;set4b.sample&quot;</span>, <span class="at">package =</span> <span class="st">&quot;BinaryDosage&quot;</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>bdfile4b_gz  <span class="ot">&lt;-</span> <span class="fu">tempfile</span>()</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="fu">gentobd</span>(<span class="at">genfiles =</span> <span class="fu">c</span>(gen4bgzfile, sample4bfile),</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>        <span class="at">snpcolumns =</span> <span class="fu">c</span>(<span class="dv">1</span><span class="dt">L</span>, <span class="dv">2</span><span class="dt">L</span>, <span class="dv">4</span><span class="dt">L</span>, <span class="dv">5</span><span class="dt">L</span>, <span class="dv">6</span><span class="dt">L</span>),</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>        <span class="at">startcolumn =</span> <span class="dv">7</span><span class="dt">L</span>,</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a>        <span class="at">impformat =</span> <span class="dv">2</span><span class="dt">L</span>,</span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a>        <span class="at">gz =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a>        <span class="at">bdfiles =</span> bdfile4b_gz)</span></code></pre></div>
+<hr />
+</div>
+</div>
+<div id="merging-legacy-binary-dosage-files" class="section level1">
+<h1>Merging Legacy Binary Dosage Files</h1>
+<p><code>bdmerge</code> combines multiple legacy binary dosage files
+that share the same SNP set but have different subjects. Matching is
+done by SNP ID.</p>
+<div id="parameters-1" class="section level2">
+<h2>Parameters</h2>
+<table>
+<colgroup>
+<col width="45%" />
+<col width="54%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>mergefiles</code></td>
+<td>Output file name(s)</td>
+</tr>
+<tr class="even">
+<td><code>bdfiles</code></td>
+<td>Character vector of input binary dosage file names</td>
+</tr>
+<tr class="odd">
+<td><code>format</code></td>
+<td>Output binary dosage format</td>
+</tr>
+<tr class="even">
+<td><code>subformat</code></td>
+<td>Output subformat</td>
+</tr>
+<tr class="odd">
+<td><code>onegroup</code></td>
+<td>If FALSE, per-source-file SNP statistics are retained in the
+header</td>
+</tr>
+<tr class="even">
+<td><code>bdoptions</code></td>
+<td>Per-SNP statistics to calculate for the merged file</td>
+</tr>
+<tr class="odd">
+<td><code>snpjoin</code></td>
+<td><code>&quot;inner&quot;</code> or <code>&quot;outer&quot;</code> join on SNPs (default
+inner)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="example" class="section level2">
+<h2>Example</h2>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>bd1afile <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;vcf1a.bdose&quot;</span>, <span class="at">package =</span> <span class="st">&quot;BinaryDosage&quot;</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>bd1bfile <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;vcf1b.bdose&quot;</span>, <span class="at">package =</span> <span class="st">&quot;BinaryDosage&quot;</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>bd1merged <span class="ot">&lt;-</span> <span class="fu">tempfile</span>()</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="fu">bdmerge</span>(<span class="at">mergefiles =</span> bd1merged, <span class="at">bdfiles =</span> <span class="fu">c</span>(bd1afile, bd1bfile))</span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a></span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a>bd1ainfo   <span class="ot">&lt;-</span> <span class="fu">getbdinfo</span>(bd1afile)</span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a>bd1binfo   <span class="ot">&lt;-</span> <span class="fu">getbdinfo</span>(bd1bfile)</span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a>bd1merinfo <span class="ot">&lt;-</span> <span class="fu">getbdinfo</span>(bd1merged)</span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a></span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Set 1a subjects:&quot;</span>, <span class="fu">nrow</span>(bd1ainfo<span class="sc">$</span>samples), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a><span class="co">#&gt; Set 1a subjects: 60</span></span>
+<span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Set 1b subjects:&quot;</span>, <span class="fu">nrow</span>(bd1binfo<span class="sc">$</span>samples), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb12-14"><a href="#cb12-14" tabindex="-1"></a><span class="co">#&gt; Set 1b subjects: 40</span></span>
+<span id="cb12-15"><a href="#cb12-15" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Merged subjects:&quot;</span>, <span class="fu">nrow</span>(bd1merinfo<span class="sc">$</span>samples), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb12-16"><a href="#cb12-16" tabindex="-1"></a><span class="co">#&gt; Merged subjects: 100</span></span></code></pre></div>
+<hr />
+</div>
+</div>
+<div id="reading-legacy-binary-dosage-files" class="section level1">
+<h1>Reading Legacy Binary Dosage Files</h1>
+<div id="getbdinfo" class="section level2">
+<h2>getbdinfo</h2>
+<p><code>getbdinfo</code> reads the header of a legacy binary dosage
+file and returns a list of class <code>&quot;genetic-info&quot;</code> that is
+required by <code>bdapply</code> and <code>getsnp</code>.</p>
+<p>For Format 4 files, pass the single file name. For Formats 1–3, pass
+a character vector of length 3: binary dosage file, family file, and map
+file.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>bd1ainfo <span class="ot">&lt;-</span> <span class="fu">getbdinfo</span>(<span class="at">bdfiles =</span> bd1afile)</span></code></pre></div>
+<p>The returned list contains:</p>
+<table>
+<colgroup>
+<col width="40%" />
+<col width="59%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Element</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>filename</code></td>
+<td>Full path to the binary dosage file</td>
+</tr>
+<tr class="even">
+<td><code>usesfid</code></td>
+<td>Whether family IDs are present</td>
+</tr>
+<tr class="odd">
+<td><code>samples</code></td>
+<td>Data frame with columns <code>fid</code> and <code>sid</code></td>
+</tr>
+<tr class="even">
+<td><code>onechr</code></td>
+<td>TRUE if all SNPs are on one chromosome</td>
+</tr>
+<tr class="odd">
+<td><code>snpidformat</code></td>
+<td>Integer encoding the SNP ID format (0–3)</td>
+</tr>
+<tr class="even">
+<td><code>snps</code></td>
+<td>Data frame: <code>chromosome</code>, <code>location</code>,
+<code>snpid</code>, <code>reference</code>, <code>alternate</code></td>
+</tr>
+<tr class="odd">
+<td><code>snpinfo</code></td>
+<td>Named list: <code>aaf</code>, <code>maf</code>,
+<code>avgcall</code>, <code>rsq</code> (may be empty)</td>
+</tr>
+<tr class="even">
+<td><code>datasize</code></td>
+<td>Byte sizes of per-SNP data blocks</td>
+</tr>
+<tr class="odd">
+<td><code>indices</code></td>
+<td>Byte offsets of per-SNP data blocks</td>
+</tr>
+<tr class="even">
+<td><code>additionalinfo</code></td>
+<td>Format-specific metadata (class <code>&quot;bdose-info&quot;</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>additionalinfo</code> element contains:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Element</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>format</code></td>
+<td>Binary dosage format (1–4)</td>
+</tr>
+<tr class="even">
+<td><code>subformat</code></td>
+<td>Binary dosage subformat</td>
+</tr>
+<tr class="odd">
+<td><code>headersize</code></td>
+<td>Header size in bytes</td>
+</tr>
+<tr class="even">
+<td><code>numgroups</code></td>
+<td>Number of merged source files</td>
+</tr>
+<tr class="odd">
+<td><code>groups</code></td>
+<td>Subject count per source file</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="bdapply" class="section level2">
+<h2>bdapply</h2>
+<p><code>bdapply</code> applies a user-supplied function to every SNP in
+a legacy binary dosage file. It returns a list of length equal to the
+number of SNPs.</p>
+<p>The user function must accept <code>dosage</code>, <code>p0</code>,
+<code>p1</code>, and <code>p2</code> as its first four parameters.
+Additional parameters can be passed through <code>...</code>.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>calculateaaf <span class="ot">&lt;-</span> <span class="cf">function</span>(dosage, p0, p1, p2) {</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>  <span class="fu">mean</span>(dosage, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">/</span> <span class="dv">2</span></span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>}</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>bd1ainfo <span class="ot">&lt;-</span> <span class="fu">getbdinfo</span>(bd1afile)</span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>aaf_vals <span class="ot">&lt;-</span> <span class="fu">unlist</span>(<span class="fu">bdapply</span>(<span class="at">bdinfo =</span> bd1ainfo, <span class="at">func =</span> calculateaaf))</span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a></span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a>aaf_table <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">snpid =</span> bd1ainfo<span class="sc">$</span>snps<span class="sc">$</span>snpid, <span class="at">aaf =</span> aaf_vals)</span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(aaf_table, <span class="at">caption =</span> <span class="st">&quot;Alternate allele frequencies&quot;</span>, <span class="at">digits =</span> <span class="dv">4</span>)</span></code></pre></div>
+<table>
+<caption>Alternate allele frequencies</caption>
+<thead>
+<tr class="header">
+<th align="left">snpid</th>
+<th align="right">aaf</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">1:10000:C:A</td>
+<td align="right">0.3468</td>
+</tr>
+<tr class="even">
+<td align="left">1:11000:T:C</td>
+<td align="right">0.0159</td>
+</tr>
+<tr class="odd">
+<td align="left">1:12000:T:C</td>
+<td align="right">0.2651</td>
+</tr>
+<tr class="even">
+<td align="left">1:13000:T:C</td>
+<td align="right">0.2966</td>
+</tr>
+<tr class="odd">
+<td align="left">1:14000:G:C</td>
+<td align="right">0.2040</td>
+</tr>
+<tr class="even">
+<td align="left">1:15000:A:C</td>
+<td align="right">0.5236</td>
+</tr>
+<tr class="odd">
+<td align="left">1:16000:G:A</td>
+<td align="right">0.4246</td>
+</tr>
+<tr class="even">
+<td align="left">1:17000:C:A</td>
+<td align="right">0.4434</td>
+</tr>
+<tr class="odd">
+<td align="left">1:18000:C:G</td>
+<td align="right">0.2655</td>
+</tr>
+<tr class="even">
+<td align="left">1:19000:T:G</td>
+<td align="right">0.2446</td>
+</tr>
+</tbody>
+</table>
+<p>The built-in function <code>getaaf</code> provides this calculation
+in the form expected by <code>bdapply</code>.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>aaf_vals2 <span class="ot">&lt;-</span> <span class="fu">unlist</span>(<span class="fu">bdapply</span>(<span class="at">bdinfo =</span> bd1ainfo, <span class="at">func =</span> getaaf))</span></code></pre></div>
+</div>
+<div id="getsnp" class="section level2">
+<h2>getsnp</h2>
+<p><code>getsnp</code> returns the dosage and genotype probabilities for
+a single SNP, identified by 1-based index or SNP ID string.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>snp_data <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">getsnp</span>(<span class="at">bdinfo =</span> bd1ainfo, <span class="at">snp =</span> <span class="st">&quot;1:12000:T:C&quot;</span>, <span class="at">dosageonly =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>snp_table <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="at">sid =</span> bd1ainfo<span class="sc">$</span>samples<span class="sc">$</span>sid, snp_data)</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">head</span>(snp_table, <span class="dv">10</span>), <span class="at">caption =</span> <span class="st">&quot;SNP 1:12000:T:C (first 10 subjects)&quot;</span>, <span class="at">digits =</span> <span class="dv">4</span>)</span></code></pre></div>
+<table>
+<caption>SNP 1:12000:T:C (first 10 subjects)</caption>
+<thead>
+<tr class="header">
+<th align="left">sid</th>
+<th align="right">dosage</th>
+<th align="right">p0</th>
+<th align="right">p1</th>
+<th align="right">p2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">I1</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">I2</td>
+<td align="right">0.000</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">I3</td>
+<td align="right">0.000</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">I4</td>
+<td align="right">0.000</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">I5</td>
+<td align="right">0.000</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">I6</td>
+<td align="right">1.016</td>
+<td align="right">0.012</td>
+<td align="right">0.959</td>
+<td align="right">0.029</td>
+</tr>
+<tr class="odd">
+<td align="left">I7</td>
+<td align="right">0.000</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">I8</td>
+<td align="right">0.000</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">I9</td>
+<td align="right">0.000</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">I10</td>
+<td align="right">0.000</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+<td align="right">0.000</td>
+</tr>
+</tbody>
+</table>
+<p>Set <code>dosageonly = TRUE</code> (the default) to return only the
+dosage vector.</p>
+<hr />
+</div>
+</div>
+<div id="working-directly-with-vcf-and-gen-files" class="section level1">
+<h1>Working Directly with VCF and GEN Files</h1>
+<p>For cases where conversion to binary dosage is not needed,
+<code>getvcfinfo</code> / <code>vcfapply</code> and
+<code>getgeninfo</code> / <code>genapply</code> allow functions to be
+applied directly to source files.</p>
+<div id="vcf-files" class="section level2">
+<h2>VCF files</h2>
+<p><code>getvcfinfo</code> returns a <code>&quot;genetic-info&quot;</code> list
+for a VCF file. The <code>index</code> parameter pre-indexes the file
+for faster sequential reading (not available for compressed files).</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>vcfinfo <span class="ot">&lt;-</span> <span class="fu">getvcfinfo</span>(<span class="at">vcffiles =</span> vcf1afile, <span class="at">index =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>aaf_vcf  <span class="ot">&lt;-</span> <span class="fu">unlist</span>(<span class="fu">vcfapply</span>(<span class="at">vcfinfo =</span> vcfinfo, <span class="at">func =</span> getaaf))</span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a></span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>aaf_compare <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">snpid =</span> vcfinfo<span class="sc">$</span>snps<span class="sc">$</span>snpid, <span class="at">aaf =</span> aaf_vcf)</span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(aaf_compare, <span class="at">caption =</span> <span class="st">&quot;AAF from VCF via vcfapply&quot;</span>, <span class="at">digits =</span> <span class="dv">4</span>)</span></code></pre></div>
+<table>
+<caption>AAF from VCF via vcfapply</caption>
+<thead>
+<tr class="header">
+<th align="left">snpid</th>
+<th align="right">aaf</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">1:10000:C:A</td>
+<td align="right">0.3468</td>
+</tr>
+<tr class="even">
+<td align="left">1:11000:T:C</td>
+<td align="right">0.0159</td>
+</tr>
+<tr class="odd">
+<td align="left">1:12000:T:C</td>
+<td align="right">0.2651</td>
+</tr>
+<tr class="even">
+<td align="left">1:13000:T:C</td>
+<td align="right">0.2966</td>
+</tr>
+<tr class="odd">
+<td align="left">1:14000:G:C</td>
+<td align="right">0.2040</td>
+</tr>
+<tr class="even">
+<td align="left">1:15000:A:C</td>
+<td align="right">0.5236</td>
+</tr>
+<tr class="odd">
+<td align="left">1:16000:G:A</td>
+<td align="right">0.4246</td>
+</tr>
+<tr class="even">
+<td align="left">1:17000:C:A</td>
+<td align="right">0.4434</td>
+</tr>
+<tr class="odd">
+<td align="left">1:18000:C:G</td>
+<td align="right">0.2655</td>
+</tr>
+<tr class="even">
+<td align="left">1:19000:T:G</td>
+<td align="right">0.2446</td>
+</tr>
+</tbody>
+</table>
+<p>The additional information in a <code>&quot;vcf-info&quot;</code> list
+includes:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Element</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>gzipped</code></td>
+<td>Whether the file is gzip-compressed</td>
+</tr>
+<tr class="even">
+<td><code>headerlines</code></td>
+<td>Number of header lines</td>
+</tr>
+<tr class="odd">
+<td><code>headersize</code></td>
+<td>Header size in bytes</td>
+</tr>
+<tr class="even">
+<td><code>quality</code>, <code>filter</code>, <code>info</code>,
+<code>format</code></td>
+<td>Per-SNP VCF metadata columns</td>
+</tr>
+<tr class="odd">
+<td><code>datacolumns</code></td>
+<td>Data frame describing FORMAT field structure</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="gen-files" class="section level2">
+<h2>GEN files</h2>
+<p><code>getgeninfo</code> and <code>genapply</code> work analogously
+for GEN files. The parameters mirror those of <code>gentobd</code>.</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>geninfo <span class="ot">&lt;-</span> <span class="fu">getgeninfo</span>(<span class="at">genfiles =</span> <span class="fu">c</span>(gen3bchrfile, gen3bsample), <span class="at">index =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>aaf_gen  <span class="ot">&lt;-</span> <span class="fu">unlist</span>(<span class="fu">genapply</span>(<span class="at">geninfo =</span> geninfo, <span class="at">func =</span> getaaf))</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a></span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>aaf_gen_table <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">snpid =</span> geninfo<span class="sc">$</span>snps<span class="sc">$</span>snpid, <span class="at">aaf =</span> aaf_gen)</span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(aaf_gen_table, <span class="at">caption =</span> <span class="st">&quot;AAF from GEN via genapply&quot;</span>, <span class="at">digits =</span> <span class="dv">4</span>)</span></code></pre></div>
+<table>
+<caption>AAF from GEN via genapply</caption>
+<thead>
+<tr class="header">
+<th align="left">snpid</th>
+<th align="right">aaf</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">1:10000_C_A</td>
+<td align="right">0.3616</td>
+</tr>
+<tr class="even">
+<td align="left">1:11000_T_C</td>
+<td align="right">0.0098</td>
+</tr>
+<tr class="odd">
+<td align="left">1:12000_T_C</td>
+<td align="right">0.2025</td>
+</tr>
+<tr class="even">
+<td align="left">1:13000_T_C</td>
+<td align="right">0.3988</td>
+</tr>
+<tr class="odd">
+<td align="left">1:14000_G_C</td>
+<td align="right">0.1691</td>
+</tr>
+<tr class="even">
+<td align="left">1:15000_A_C</td>
+<td align="right">0.6212</td>
+</tr>
+<tr class="odd">
+<td align="left">1:16000_G_A</td>
+<td align="right">0.5054</td>
+</tr>
+<tr class="even">
+<td align="left">1:17000_C_A</td>
+<td align="right">0.4793</td>
+</tr>
+<tr class="odd">
+<td align="left">1:18000_C_G</td>
+<td align="right">0.2496</td>
+</tr>
+<tr class="even">
+<td align="left">1:19000_T_G</td>
+<td align="right">0.2408</td>
+</tr>
+</tbody>
+</table>
+<p>The additional information in a <code>&quot;gen-info&quot;</code> list
+includes:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Element</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>gzipped</code></td>
+<td>Whether the file is gzip-compressed</td>
+</tr>
+<tr class="even">
+<td><code>headersize</code></td>
+<td>Header size in bytes</td>
+</tr>
+<tr class="odd">
+<td><code>format</code></td>
+<td>Number of genotype probabilities per subject (1, 2, or 3)</td>
+</tr>
+<tr class="even">
+<td><code>startcolumn</code></td>
+<td>Column where genotype data begins</td>
+</tr>
+<tr class="odd">
+<td><code>sep</code></td>
+<td>Column separator</td>
+</tr>
+</tbody>
+</table>
+<hr />
+</div>
+</div>
+<div id="full-workflow-example" class="section level1">
+<h1>Full Workflow Example</h1>
+<p>The following example reproduces the complete legacy workflow:
+convert two VCF files and two GEN files to binary dosage, merge each
+pair, apply a function to both merged files, extract one SNP, and verify
+that the VCF and GEN results agree.</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a><span class="fu">library</span>(BinaryDosage)</span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a></span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a><span class="co"># --- Input files ---</span></span>
+<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a>vcf1afile   <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;set1a.vcf&quot;</span>,    <span class="at">package =</span> <span class="st">&quot;BinaryDosage&quot;</span>)</span>
+<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a>vcf1ainfo   <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;set1a.info&quot;</span>,   <span class="at">package =</span> <span class="st">&quot;BinaryDosage&quot;</span>)</span>
+<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a>vcf1bfile   <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;set1b.vcf&quot;</span>,    <span class="at">package =</span> <span class="st">&quot;BinaryDosage&quot;</span>)</span>
+<span id="cb19-7"><a href="#cb19-7" tabindex="-1"></a>vcf1binfo   <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;set1b.info&quot;</span>,   <span class="at">package =</span> <span class="st">&quot;BinaryDosage&quot;</span>)</span>
+<span id="cb19-8"><a href="#cb19-8" tabindex="-1"></a>gen3afile   <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;set3a.imp&quot;</span>,    <span class="at">package =</span> <span class="st">&quot;BinaryDosage&quot;</span>)</span>
+<span id="cb19-9"><a href="#cb19-9" tabindex="-1"></a>gen3asample <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;set3a.sample&quot;</span>, <span class="at">package =</span> <span class="st">&quot;BinaryDosage&quot;</span>)</span>
+<span id="cb19-10"><a href="#cb19-10" tabindex="-1"></a>gen3bfile   <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;set3b.imp&quot;</span>,    <span class="at">package =</span> <span class="st">&quot;BinaryDosage&quot;</span>)</span>
+<span id="cb19-11"><a href="#cb19-11" tabindex="-1"></a>gen3bsample <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;set3b.sample&quot;</span>, <span class="at">package =</span> <span class="st">&quot;BinaryDosage&quot;</span>)</span>
+<span id="cb19-12"><a href="#cb19-12" tabindex="-1"></a></span>
+<span id="cb19-13"><a href="#cb19-13" tabindex="-1"></a><span class="co"># --- Convert to binary dosage ---</span></span>
+<span id="cb19-14"><a href="#cb19-14" tabindex="-1"></a>bdfile1a <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(); bdfile1b <span class="ot">&lt;-</span> <span class="fu">tempfile</span>()</span>
+<span id="cb19-15"><a href="#cb19-15" tabindex="-1"></a>bdfile3a <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(); bdfile3b <span class="ot">&lt;-</span> <span class="fu">tempfile</span>()</span>
+<span id="cb19-16"><a href="#cb19-16" tabindex="-1"></a></span>
+<span id="cb19-17"><a href="#cb19-17" tabindex="-1"></a><span class="fu">vcftobdlegacy</span>(<span class="at">vcffiles =</span> <span class="fu">c</span>(vcf1afile, vcf1ainfo), <span class="at">bdfiles =</span> bdfile1a)</span>
+<span id="cb19-18"><a href="#cb19-18" tabindex="-1"></a><span class="fu">vcftobdlegacy</span>(<span class="at">vcffiles =</span> <span class="fu">c</span>(vcf1bfile, vcf1binfo), <span class="at">bdfiles =</span> bdfile1b)</span>
+<span id="cb19-19"><a href="#cb19-19" tabindex="-1"></a><span class="fu">gentobd</span>(<span class="at">genfiles =</span> <span class="fu">c</span>(gen3afile, gen3asample), <span class="at">snpcolumns =</span> <span class="fu">c</span>(<span class="dv">0</span><span class="dt">L</span>, <span class="dv">2</span><span class="dt">L</span><span class="sc">:</span><span class="dv">5</span><span class="dt">L</span>), <span class="at">bdfiles =</span> bdfile3a)</span>
+<span id="cb19-20"><a href="#cb19-20" tabindex="-1"></a><span class="fu">gentobd</span>(<span class="at">genfiles =</span> <span class="fu">c</span>(gen3bfile, gen3bsample), <span class="at">snpcolumns =</span> <span class="fu">c</span>(<span class="dv">0</span><span class="dt">L</span>, <span class="dv">2</span><span class="dt">L</span><span class="sc">:</span><span class="dv">5</span><span class="dt">L</span>), <span class="at">bdfiles =</span> bdfile3b)</span>
+<span id="cb19-21"><a href="#cb19-21" tabindex="-1"></a></span>
+<span id="cb19-22"><a href="#cb19-22" tabindex="-1"></a><span class="co"># --- Merge ---</span></span>
+<span id="cb19-23"><a href="#cb19-23" tabindex="-1"></a>mergebd1 <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(); mergebd3 <span class="ot">&lt;-</span> <span class="fu">tempfile</span>()</span>
+<span id="cb19-24"><a href="#cb19-24" tabindex="-1"></a><span class="fu">bdmerge</span>(<span class="at">mergefiles =</span> mergebd1, <span class="at">bdfiles =</span> <span class="fu">c</span>(bdfile1a, bdfile1b))</span>
+<span id="cb19-25"><a href="#cb19-25" tabindex="-1"></a><span class="fu">bdmerge</span>(<span class="at">mergefiles =</span> mergebd3, <span class="at">bdfiles =</span> <span class="fu">c</span>(bdfile3a, bdfile3b))</span>
+<span id="cb19-26"><a href="#cb19-26" tabindex="-1"></a></span>
+<span id="cb19-27"><a href="#cb19-27" tabindex="-1"></a><span class="co"># --- Apply function ---</span></span>
+<span id="cb19-28"><a href="#cb19-28" tabindex="-1"></a>mergebd1info <span class="ot">&lt;-</span> <span class="fu">getbdinfo</span>(mergebd1)</span>
+<span id="cb19-29"><a href="#cb19-29" tabindex="-1"></a>mergebd3info <span class="ot">&lt;-</span> <span class="fu">getbdinfo</span>(mergebd3)</span>
+<span id="cb19-30"><a href="#cb19-30" tabindex="-1"></a></span>
+<span id="cb19-31"><a href="#cb19-31" tabindex="-1"></a>aaf1 <span class="ot">&lt;-</span> <span class="fu">unlist</span>(<span class="fu">bdapply</span>(mergebd1info, getaaf))</span>
+<span id="cb19-32"><a href="#cb19-32" tabindex="-1"></a>aaf3 <span class="ot">&lt;-</span> <span class="fu">unlist</span>(<span class="fu">bdapply</span>(mergebd3info, getaaf))</span>
+<span id="cb19-33"><a href="#cb19-33" tabindex="-1"></a></span>
+<span id="cb19-34"><a href="#cb19-34" tabindex="-1"></a>aaf <span class="ot">&lt;-</span> <span class="fu">cbind</span>(mergebd1info<span class="sc">$</span>snps[, <span class="fu">c</span>(<span class="st">&quot;chromosome&quot;</span>, <span class="st">&quot;location&quot;</span>, <span class="st">&quot;snpid&quot;</span>)],</span>
+<span id="cb19-35"><a href="#cb19-35" tabindex="-1"></a>             <span class="at">aaf_vcf =</span> aaf1, <span class="at">aaf_gen =</span> aaf3)</span>
+<span id="cb19-36"><a href="#cb19-36" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(aaf, <span class="at">caption =</span> <span class="st">&quot;AAF: VCF vs GEN sources&quot;</span>, <span class="at">digits =</span> <span class="dv">4</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<table>
+<caption>AAF: VCF vs GEN sources</caption>
+<thead>
+<tr class="header">
+<th align="left">chromosome</th>
+<th align="right">location</th>
+<th align="left">snpid</th>
+<th align="right">aaf_vcf</th>
+<th align="right">aaf_gen</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">1</td>
+<td align="right">10000</td>
+<td align="left">1:10000:C:A</td>
+<td align="right">0.3527</td>
+<td align="right">0.3527</td>
+</tr>
+<tr class="even">
+<td align="left">1</td>
+<td align="right">11000</td>
+<td align="left">1:11000:T:C</td>
+<td align="right">0.0135</td>
+<td align="right">0.0135</td>
+</tr>
+<tr class="odd">
+<td align="left">1</td>
+<td align="right">12000</td>
+<td align="left">1:12000:T:C</td>
+<td align="right">0.2400</td>
+<td align="right">0.2400</td>
+</tr>
+<tr class="even">
+<td align="left">1</td>
+<td align="right">13000</td>
+<td align="left">1:13000:T:C</td>
+<td align="right">0.3375</td>
+<td align="right">0.3375</td>
+</tr>
+<tr class="odd">
+<td align="left">1</td>
+<td align="right">14000</td>
+<td align="left">1:14000:G:C</td>
+<td align="right">0.1901</td>
+<td align="right">0.1901</td>
+</tr>
+<tr class="even">
+<td align="left">1</td>
+<td align="right">15000</td>
+<td align="left">1:15000:A:C</td>
+<td align="right">0.5627</td>
+<td align="right">0.5627</td>
+</tr>
+<tr class="odd">
+<td align="left">1</td>
+<td align="right">16000</td>
+<td align="left">1:16000:G:A</td>
+<td align="right">0.4569</td>
+<td align="right">0.4569</td>
+</tr>
+<tr class="even">
+<td align="left">1</td>
+<td align="right">17000</td>
+<td align="left">1:17000:C:A</td>
+<td align="right">0.4578</td>
+<td align="right">0.4578</td>
+</tr>
+<tr class="odd">
+<td align="left">1</td>
+<td align="right">18000</td>
+<td align="left">1:18000:C:G</td>
+<td align="right">0.2591</td>
+<td align="right">0.2591</td>
+</tr>
+<tr class="even">
+<td align="left">1</td>
+<td align="right">19000</td>
+<td align="left">1:19000:T:G</td>
+<td align="right">0.2431</td>
+<td align="right">0.2431</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a><span class="co"># --- Extract SNP 6 ---</span></span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>set1snp6 <span class="ot">&lt;-</span> <span class="fu">getsnp</span>(mergebd1info, <span class="dv">6</span><span class="dt">L</span>)</span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>set3snp6 <span class="ot">&lt;-</span> <span class="fu">getsnp</span>(mergebd3info, <span class="dv">6</span><span class="dt">L</span>)</span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a></span>
+<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a>snpdf <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a>  <span class="at">subjectid =</span> mergebd1info<span class="sc">$</span>samples<span class="sc">$</span>sid,</span>
+<span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a>  <span class="at">dosage_vcf =</span> <span class="fu">unlist</span>(set1snp6),</span>
+<span id="cb20-8"><a href="#cb20-8" tabindex="-1"></a>  <span class="at">dosage_gen =</span> <span class="fu">unlist</span>(set3snp6)</span>
+<span id="cb20-9"><a href="#cb20-9" tabindex="-1"></a>)</span>
+<span id="cb20-10"><a href="#cb20-10" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">head</span>(snpdf, <span class="dv">10</span>),</span>
+<span id="cb20-11"><a href="#cb20-11" tabindex="-1"></a>             <span class="at">caption =</span> <span class="st">&quot;SNP 6 dosage: VCF vs GEN (first 10 subjects)&quot;</span>,</span>
+<span id="cb20-12"><a href="#cb20-12" tabindex="-1"></a>             <span class="at">digits =</span> <span class="dv">4</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<table>
+<caption>SNP 6 dosage: VCF vs GEN (first 10 subjects)</caption>
+<thead>
+<tr class="header">
+<th align="left">subjectid</th>
+<th align="right">dosage_vcf</th>
+<th align="right">dosage_gen</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">I1</td>
+<td align="right">1.000</td>
+<td align="right">1.000</td>
+</tr>
+<tr class="even">
+<td align="left">I2</td>
+<td align="right">1.849</td>
+<td align="right">1.849</td>
+</tr>
+<tr class="odd">
+<td align="left">I3</td>
+<td align="right">1.000</td>
+<td align="right">1.000</td>
+</tr>
+<tr class="even">
+<td align="left">I4</td>
+<td align="right">2.000</td>
+<td align="right">2.000</td>
+</tr>
+<tr class="odd">
+<td align="left">I5</td>
+<td align="right">1.046</td>
+<td align="right">1.046</td>
+</tr>
+<tr class="even">
+<td align="left">I6</td>
+<td align="right">1.915</td>
+<td align="right">1.915</td>
+</tr>
+<tr class="odd">
+<td align="left">I7</td>
+<td align="right">2.000</td>
+<td align="right">2.000</td>
+</tr>
+<tr class="even">
+<td align="left">I8</td>
+<td align="right">2.000</td>
+<td align="right">2.000</td>
+</tr>
+<tr class="odd">
+<td align="left">I9</td>
+<td align="right">1.000</td>
+<td align="right">1.000</td>
+</tr>
+<tr class="even">
+<td align="left">I10</td>
+<td align="right">1.000</td>
+<td align="right">1.000</td>
+</tr>
+</tbody>
+</table>
+<p>The alternate allele frequencies and dosage values are identical
+between the VCF-derived and GEN-derived files, confirming the two
+sources contain the same underlying data.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

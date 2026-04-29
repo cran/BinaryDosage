@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Reading SNPs from Format 5 Files</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Reading SNPs from Format 5 Files</h1>
+
+
+<div id="TOC">
+<ul>
+<li><a href="#introduction" id="toc-introduction">Introduction</a></li>
+<li><a href="#setup" id="toc-setup">Setup</a></li>
+<li><a href="#getbd5snp" id="toc-getbd5snp">getbd5snp</a>
+<ul>
+<li><a href="#parameters" id="toc-parameters">Parameters</a></li>
+<li><a href="#return-value" id="toc-return-value">Return value</a></li>
+<li><a href="#reading-a-snp-by-index" id="toc-reading-a-snp-by-index">Reading a SNP by index</a></li>
+<li><a href="#reading-a-snp-by-id" id="toc-reading-a-snp-by-id">Reading
+a SNP by ID</a></li>
+<li><a href="#using-getbd5snp-in-a-loop" id="toc-using-getbd5snp-in-a-loop">Using getbd5snp in a loop</a></li>
+</ul></li>
+<li><a href="#getbd5snp_buf" id="toc-getbd5snp_buf">getbd5snp_buf</a>
+<ul>
+<li><a href="#parameters-1" id="toc-parameters-1">Parameters</a></li>
+<li><a href="#return-value-1" id="toc-return-value-1">Return
+value</a></li>
+<li><a href="#important-r-copy-on-modify-semantics" id="toc-important-r-copy-on-modify-semantics">Important: R
+copy-on-modify semantics</a></li>
+<li><a href="#example" id="toc-example">Example</a></li>
+</ul></li>
+<li><a href="#getbd5snp_con" id="toc-getbd5snp_con">getbd5snp_con</a>
+<ul>
+<li><a href="#workflow" id="toc-workflow">Workflow</a></li>
+<li><a href="#openbd5con" id="toc-openbd5con">openbd5con</a></li>
+<li><a href="#closebd5con" id="toc-closebd5con">closebd5con</a></li>
+<li><a href="#getbd5snp_con-1" id="toc-getbd5snp_con-1">getbd5snp_con</a></li>
+<li><a href="#example-1" id="toc-example-1">Example</a></li>
+</ul></li>
+<li><a href="#choosing-a-reader" id="toc-choosing-a-reader">Choosing a
+reader</a></li>
+</ul>
+</div>
+
+<div id="introduction" class="section level1">
+<h1>Introduction</h1>
+<p>The BinaryDosage package provides three functions for reading
+individual SNPs from Format 5 binary dosage files. They return the same
+data but differ in how they manage memory and file connections, which
+matters when reading many SNPs in a loop.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Allocates output?</th>
+<th>Opens file per call?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>getbd5snp</code></td>
+<td>Yes — returns a new list</td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td><code>getbd5snp_buf</code></td>
+<td>No — writes into caller vectors</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td><code>getbd5snp_con</code></td>
+<td>No — writes into caller vectors</td>
+<td>No — reuses open connection</td>
+</tr>
+</tbody>
+</table>
+<p>All three functions require the <code>&quot;genetic-info&quot;</code> list
+returned by <code>getbdinfo</code>.</p>
+</div>
+<div id="setup" class="section level1">
+<h1>Setup</h1>
+<p>The examples below use the small bgzipped VCF file included with the
+package. First, convert it to a Format 5 file pair and load the
+metadata.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>bdose_file <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;set1a.bdose&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">requireNamespace</span>(<span class="st">&quot;vcfppR&quot;</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) {</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>  <span class="fu">vcftobd</span>(<span class="at">vcffile    =</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;set1a.vcf.gz&quot;</span>, <span class="at">package =</span> <span class="st">&quot;BinaryDosage&quot;</span>),</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>          <span class="at">bdose_file =</span> bdose_file)</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>  <span class="fu">updatebd</span>(<span class="at">bdfiles    =</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;vcf1a.bdose&quot;</span>, <span class="at">package =</span> <span class="st">&quot;BinaryDosage&quot;</span>),</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>           <span class="at">bdose_file =</span> bdose_file)</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>}</span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>bd5 <span class="ot">&lt;-</span> <span class="fu">getbdinfo</span>(bdose_file)</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>n_snps <span class="ot">&lt;-</span> <span class="fu">nrow</span>(bd5<span class="sc">$</span>snps)</span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>n_samp <span class="ot">&lt;-</span> <span class="fu">nrow</span>(bd5<span class="sc">$</span>samples)</span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;SNPs:&quot;</span>, n_snps, <span class="st">&quot; Samples:&quot;</span>, n_samp, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a><span class="co">#&gt; SNPs: 10  Samples: 60</span></span></code></pre></div>
+<hr />
+</div>
+<div id="getbd5snp" class="section level1">
+<h1>getbd5snp</h1>
+<p><code>getbd5snp</code> is the simplest interface. It opens the
+<code>.bdose</code> file, seeks to the requested SNP’s compressed block,
+decompresses it, decodes the values, and returns them as a new list. The
+file is opened and closed on every call.</p>
+<div id="parameters" class="section level2">
+<h2>Parameters</h2>
+<ul>
+<li><code>bd5info</code> — object returned by
+<code>getbdinfo</code></li>
+<li><code>snp</code> — 1-based integer index or character SNP ID</li>
+</ul>
+</div>
+<div id="return-value" class="section level2">
+<h2>Return value</h2>
+<p>A list with four numeric vectors of length <em>n_samples</em>:</p>
+<ul>
+<li><code>dosage</code> — DS values in <span class="math display">\[0,
+2\]</span>; <code>NA</code> = missing</li>
+<li><code>p0</code> — Pr(<em>g</em>=0) in <span class="math display">\[0, 1\]</span>; <code>NA</code> = missing</li>
+<li><code>p1</code> — Pr(<em>g</em>=1) in <span class="math display">\[0, 1\]</span>; <code>NA</code> = missing</li>
+<li><code>p2</code> — Pr(<em>g</em>=2) in <span class="math display">\[0, 1\]</span>; <code>NA</code> = missing</li>
+</ul>
+</div>
+<div id="reading-a-snp-by-index" class="section level2">
+<h2>Reading a SNP by index</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>snp1 <span class="ot">&lt;-</span> <span class="fu">getbd5snp</span>(<span class="at">bd5info =</span> bd5, <span class="at">snp =</span> <span class="dv">1</span><span class="dt">L</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  <span class="fu">data.frame</span>(</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>    <span class="at">SampleID =</span> <span class="fu">head</span>(bd5<span class="sc">$</span>samples<span class="sc">$</span>sid, <span class="dv">10</span>),</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>    <span class="at">Dosage   =</span> <span class="fu">round</span>(<span class="fu">head</span>(snp1<span class="sc">$</span>dosage, <span class="dv">10</span>), <span class="dv">4</span>),</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>    <span class="at">P_00     =</span> <span class="fu">round</span>(<span class="fu">head</span>(snp1<span class="sc">$</span>p0,     <span class="dv">10</span>), <span class="dv">4</span>),</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>    <span class="at">P_01     =</span> <span class="fu">round</span>(<span class="fu">head</span>(snp1<span class="sc">$</span>p1,     <span class="dv">10</span>), <span class="dv">4</span>),</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>    <span class="at">P_11     =</span> <span class="fu">round</span>(<span class="fu">head</span>(snp1<span class="sc">$</span>p2,     <span class="dv">10</span>), <span class="dv">4</span>)</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>  ),</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>  <span class="at">caption =</span> <span class="fu">paste</span>(<span class="st">&quot;SNP&quot;</span>, bd5<span class="sc">$</span>snps<span class="sc">$</span>snpid[<span class="dv">1</span>], <span class="st">&quot;— first 10 subjects&quot;</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a>)</span></code></pre></div>
+<table>
+<caption>SNP 1:10000:C:A — first 10 subjects</caption>
+<thead>
+<tr class="header">
+<th align="left">SampleID</th>
+<th align="right">Dosage</th>
+<th align="right">P_00</th>
+<th align="right">P_01</th>
+<th align="right">P_11</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">I1</td>
+<td align="right">2.000</td>
+<td align="right">0.000</td>
+<td align="right">0.000</td>
+<td align="right">1.000</td>
+</tr>
+<tr class="even">
+<td align="left">I2</td>
+<td align="right">1.002</td>
+<td align="right">0.000</td>
+<td align="right">0.998</td>
+<td align="right">0.002</td>
+</tr>
+<tr class="odd">
+<td align="left">I3</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">I4</td>
+<td align="right">0.122</td>
+<td align="right">0.878</td>
+<td align="right">0.122</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">I5</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">I6</td>
+<td align="right">0.000</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">I7</td>
+<td align="right">1.004</td>
+<td align="right">0.000</td>
+<td align="right">0.996</td>
+<td align="right">0.004</td>
+</tr>
+<tr class="even">
+<td align="left">I8</td>
+<td align="right">2.000</td>
+<td align="right">0.000</td>
+<td align="right">0.000</td>
+<td align="right">1.000</td>
+</tr>
+<tr class="odd">
+<td align="left">I9</td>
+<td align="right">0.000</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">I10</td>
+<td align="right">0.918</td>
+<td align="right">0.082</td>
+<td align="right">0.918</td>
+<td align="right">0.000</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="reading-a-snp-by-id" class="section level2">
+<h2>Reading a SNP by ID</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>snp3 <span class="ot">&lt;-</span> <span class="fu">getbd5snp</span>(<span class="at">bd5info =</span> bd5, <span class="at">snp =</span> <span class="st">&quot;1:12000:T:C&quot;</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="fu">data.frame</span>(</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>    <span class="at">SampleID =</span> <span class="fu">head</span>(bd5<span class="sc">$</span>samples<span class="sc">$</span>sid, <span class="dv">10</span>),</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>    <span class="at">Dosage   =</span> <span class="fu">round</span>(<span class="fu">head</span>(snp3<span class="sc">$</span>dosage, <span class="dv">10</span>), <span class="dv">4</span>),</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>    <span class="at">P_00     =</span> <span class="fu">round</span>(<span class="fu">head</span>(snp3<span class="sc">$</span>p0,     <span class="dv">10</span>), <span class="dv">4</span>),</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>    <span class="at">P_01     =</span> <span class="fu">round</span>(<span class="fu">head</span>(snp3<span class="sc">$</span>p1,     <span class="dv">10</span>), <span class="dv">4</span>),</span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>    <span class="at">P_11     =</span> <span class="fu">round</span>(<span class="fu">head</span>(snp3<span class="sc">$</span>p2,     <span class="dv">10</span>), <span class="dv">4</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a>  ),</span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;SNP 1:12000:T:C — first 10 subjects&quot;</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a>)</span></code></pre></div>
+<table>
+<caption>SNP 1:12000:T:C — first 10 subjects</caption>
+<thead>
+<tr class="header">
+<th align="left">SampleID</th>
+<th align="right">Dosage</th>
+<th align="right">P_00</th>
+<th align="right">P_01</th>
+<th align="right">P_11</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">I1</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">I2</td>
+<td align="right">0.000</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">I3</td>
+<td align="right">0.000</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">I4</td>
+<td align="right">0.000</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">I5</td>
+<td align="right">0.000</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">I6</td>
+<td align="right">1.016</td>
+<td align="right">0.012</td>
+<td align="right">0.959</td>
+<td align="right">0.029</td>
+</tr>
+<tr class="odd">
+<td align="left">I7</td>
+<td align="right">0.000</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">I8</td>
+<td align="right">0.000</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">I9</td>
+<td align="right">0.000</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="even">
+<td align="left">I10</td>
+<td align="right">0.000</td>
+<td align="right">1.000</td>
+<td align="right">0.000</td>
+<td align="right">0.000</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="using-getbd5snp-in-a-loop" class="section level2">
+<h2>Using getbd5snp in a loop</h2>
+<p><code>getbd5snp</code> is convenient but allocates a new list and
+opens the file on every call. For a small number of SNPs this is fine.
+The following calculates the alternate allele frequency for every
+SNP.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>aaf <span class="ot">&lt;-</span> <span class="fu">numeric</span>(n_snps)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_len</span>(n_snps)) {</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>  aaf[i] <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">getbd5snp</span>(bd5, i)<span class="sc">$</span>dosage, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">/</span> <span class="dv">2</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>}</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">snpid =</span> bd5<span class="sc">$</span>snps<span class="sc">$</span>snpid, <span class="at">aaf =</span> <span class="fu">round</span>(aaf, <span class="dv">4</span>)),</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;Alternate allele frequencies via getbd5snp&quot;</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>)</span></code></pre></div>
+<table>
+<caption>Alternate allele frequencies via getbd5snp</caption>
+<thead>
+<tr class="header">
+<th align="left">snpid</th>
+<th align="right">aaf</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">1:10000:C:A</td>
+<td align="right">0.3468</td>
+</tr>
+<tr class="even">
+<td align="left">1:11000:T:C</td>
+<td align="right">0.0159</td>
+</tr>
+<tr class="odd">
+<td align="left">1:12000:T:C</td>
+<td align="right">0.2651</td>
+</tr>
+<tr class="even">
+<td align="left">1:13000:T:C</td>
+<td align="right">0.2966</td>
+</tr>
+<tr class="odd">
+<td align="left">1:14000:G:C</td>
+<td align="right">0.2040</td>
+</tr>
+<tr class="even">
+<td align="left">1:15000:A:C</td>
+<td align="right">0.5236</td>
+</tr>
+<tr class="odd">
+<td align="left">1:16000:G:A</td>
+<td align="right">0.4246</td>
+</tr>
+<tr class="even">
+<td align="left">1:17000:C:A</td>
+<td align="right">0.4434</td>
+</tr>
+<tr class="odd">
+<td align="left">1:18000:C:G</td>
+<td align="right">0.2655</td>
+</tr>
+<tr class="even">
+<td align="left">1:19000:T:G</td>
+<td align="right">0.2446</td>
+</tr>
+</tbody>
+</table>
+<hr />
+</div>
+</div>
+<div id="getbd5snp_buf" class="section level1">
+<h1>getbd5snp_buf</h1>
+<p><code>getbd5snp_buf</code> eliminates the per-call list allocation by
+writing results directly into four numeric vectors that the caller
+pre-allocates once before the loop. This avoids repeated garbage
+collection pressure when reading many SNPs. The file is still opened and
+closed on every call.</p>
+<div id="parameters-1" class="section level2">
+<h2>Parameters</h2>
+<ul>
+<li><code>bd5info</code> — object returned by
+<code>getbdinfo</code></li>
+<li><code>snp</code> — 1-based integer index or character SNP ID</li>
+<li><code>dosage</code>, <code>p0</code>, <code>p1</code>,
+<code>p2</code> — pre-allocated <code>numeric(n_samples)</code>
+vectors</li>
+</ul>
+</div>
+<div id="return-value-1" class="section level2">
+<h2>Return value</h2>
+<p><code>NULL</code> invisibly. The four output vectors are updated in
+place.</p>
+</div>
+<div id="important-r-copy-on-modify-semantics" class="section level2">
+<h2>Important: R copy-on-modify semantics</h2>
+<p>The output vectors <strong>must not have more than one R
+binding</strong> at the call site. If another variable also points to
+the same vector, R’s copy-on-modify rule will copy the vector before
+writing, so the caller’s variable will not be updated. Always use plain,
+freshly allocated vectors:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># Correct</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>dosage <span class="ot">&lt;-</span> <span class="fu">numeric</span>(n_samp)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="fu">getbd5snp_buf</span>(bd5, <span class="dv">1</span><span class="dt">L</span>, dosage, p0, p1, p2)</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co"># Wrong — dosage2 creates a second binding; the update may not be visible</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>dosage2 <span class="ot">&lt;-</span> dosage</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="fu">getbd5snp_buf</span>(bd5, <span class="dv">1</span><span class="dt">L</span>, dosage, p0, p1, p2)</span></code></pre></div>
+</div>
+<div id="example" class="section level2">
+<h2>Example</h2>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>dosage <span class="ot">&lt;-</span> <span class="fu">numeric</span>(n_samp)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>p0     <span class="ot">&lt;-</span> <span class="fu">numeric</span>(n_samp)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>p1     <span class="ot">&lt;-</span> <span class="fu">numeric</span>(n_samp)</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>p2     <span class="ot">&lt;-</span> <span class="fu">numeric</span>(n_samp)</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>aaf_buf <span class="ot">&lt;-</span> <span class="fu">numeric</span>(n_snps)</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_len</span>(n_snps)) {</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>  <span class="fu">getbd5snp_buf</span>(<span class="at">bd5info =</span> bd5, <span class="at">snp =</span> i, <span class="at">dosage =</span> dosage,</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>                <span class="at">p0 =</span> p0, <span class="at">p1 =</span> p1, <span class="at">p2 =</span> p2)</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>  aaf_buf[i] <span class="ot">&lt;-</span> <span class="fu">mean</span>(dosage, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">/</span> <span class="dv">2</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>}</span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">snpid =</span> bd5<span class="sc">$</span>snps<span class="sc">$</span>snpid, <span class="at">aaf =</span> <span class="fu">round</span>(aaf_buf, <span class="dv">4</span>)),</span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;Alternate allele frequencies via getbd5snp_buf&quot;</span></span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a>)</span></code></pre></div>
+<table>
+<caption>Alternate allele frequencies via getbd5snp_buf</caption>
+<thead>
+<tr class="header">
+<th align="left">snpid</th>
+<th align="right">aaf</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">1:10000:C:A</td>
+<td align="right">0.3468</td>
+</tr>
+<tr class="even">
+<td align="left">1:11000:T:C</td>
+<td align="right">0.0159</td>
+</tr>
+<tr class="odd">
+<td align="left">1:12000:T:C</td>
+<td align="right">0.2651</td>
+</tr>
+<tr class="even">
+<td align="left">1:13000:T:C</td>
+<td align="right">0.2966</td>
+</tr>
+<tr class="odd">
+<td align="left">1:14000:G:C</td>
+<td align="right">0.2040</td>
+</tr>
+<tr class="even">
+<td align="left">1:15000:A:C</td>
+<td align="right">0.5236</td>
+</tr>
+<tr class="odd">
+<td align="left">1:16000:G:A</td>
+<td align="right">0.4246</td>
+</tr>
+<tr class="even">
+<td align="left">1:17000:C:A</td>
+<td align="right">0.4434</td>
+</tr>
+<tr class="odd">
+<td align="left">1:18000:C:G</td>
+<td align="right">0.2655</td>
+</tr>
+<tr class="even">
+<td align="left">1:19000:T:G</td>
+<td align="right">0.2446</td>
+</tr>
+</tbody>
+</table>
+<hr />
+</div>
+</div>
+<div id="getbd5snp_con" class="section level1">
+<h1>getbd5snp_con</h1>
+<p><code>getbd5snp_con</code> is the highest-performance option. It
+combines the pre-allocated vector approach of <code>getbd5snp_buf</code>
+with a persistent open file connection, so the <code>.bdose</code> file
+is opened once before the loop and kept open for all reads. The C-level
+read uses zlib directly rather than R’s <code>memDecompress</code>.</p>
+<p>Use this when reading a large number of SNPs sequentially and
+minimizing elapsed time matters.</p>
+<div id="workflow" class="section level2">
+<h2>Workflow</h2>
+<ol style="list-style-type: decimal">
+<li>Call <code>openbd5con(bd5info)</code> to open the file and get a
+<code>&quot;bd5con&quot;</code> object.</li>
+<li>Call <code>getbd5snp_con</code> inside the loop, passing the
+<code>&quot;bd5con&quot;</code> object.</li>
+<li>Call <code>closebd5con</code> when finished to release the file
+handle promptly. (The connection is also closed automatically when the
+<code>&quot;bd5con&quot;</code> object is garbage-collected or when R exits, so
+the explicit close is optional but recommended.)</li>
+</ol>
+</div>
+<div id="openbd5con" class="section level2">
+<h2>openbd5con</h2>
+<p>Opens a persistent connection to the <code>.bdose</code> file.</p>
+<p><strong>Parameters</strong></p>
+<ul>
+<li><code>bd5info</code> — object returned by
+<code>getbdinfo</code></li>
+</ul>
+<p><strong>Return value</strong></p>
+<p>An object of class <code>&quot;bd5con&quot;</code> to be passed to
+<code>getbd5snp_con</code> and <code>closebd5con</code>.</p>
+</div>
+<div id="closebd5con" class="section level2">
+<h2>closebd5con</h2>
+<p>Explicitly closes the connection.</p>
+<p><strong>Parameters</strong></p>
+<ul>
+<li><code>bd5con</code> — object returned by
+<code>openbd5con</code></li>
+</ul>
+<p><strong>Return value</strong></p>
+<p><code>NULL</code> invisibly.</p>
+</div>
+<div id="getbd5snp_con-1" class="section level2">
+<h2>getbd5snp_con</h2>
+<p><strong>Parameters</strong></p>
+<ul>
+<li><code>bd5info</code> — object returned by
+<code>getbdinfo</code></li>
+<li><code>snp</code> — 1-based integer index or character SNP ID</li>
+<li><code>dosage</code>, <code>p0</code>, <code>p1</code>,
+<code>p2</code> — pre-allocated <code>numeric(n_samples)</code>
+vectors</li>
+<li><code>bd5con</code> — object returned by
+<code>openbd5con</code></li>
+</ul>
+<p><strong>Return value</strong></p>
+<p><code>NULL</code> invisibly. The four output vectors are updated in
+place.</p>
+<p>The same copy-on-modify constraint as <code>getbd5snp_buf</code>
+applies.</p>
+</div>
+<div id="example-1" class="section level2">
+<h2>Example</h2>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>dosage <span class="ot">&lt;-</span> <span class="fu">numeric</span>(n_samp)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>p0     <span class="ot">&lt;-</span> <span class="fu">numeric</span>(n_samp)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>p1     <span class="ot">&lt;-</span> <span class="fu">numeric</span>(n_samp)</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>p2     <span class="ot">&lt;-</span> <span class="fu">numeric</span>(n_samp)</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>con <span class="ot">&lt;-</span> <span class="fu">openbd5con</span>(bd5)</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>aaf_con <span class="ot">&lt;-</span> <span class="fu">numeric</span>(n_snps)</span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_len</span>(n_snps)) {</span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>  <span class="fu">getbd5snp_con</span>(<span class="at">bd5info =</span> bd5, <span class="at">snp =</span> i, <span class="at">dosage =</span> dosage,</span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>                <span class="at">p0 =</span> p0, <span class="at">p1 =</span> p1, <span class="at">p2 =</span> p2, <span class="at">bd5con =</span> con)</span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a>  aaf_con[i] <span class="ot">&lt;-</span> <span class="fu">mean</span>(dosage, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">/</span> <span class="dv">2</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a>}</span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a></span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a><span class="fu">closebd5con</span>(con)</span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a></span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">snpid =</span> bd5<span class="sc">$</span>snps<span class="sc">$</span>snpid, <span class="at">aaf =</span> <span class="fu">round</span>(aaf_con, <span class="dv">4</span>)),</span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;Alternate allele frequencies via getbd5snp_con&quot;</span></span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a>)</span></code></pre></div>
+<table>
+<caption>Alternate allele frequencies via getbd5snp_con</caption>
+<thead>
+<tr class="header">
+<th align="left">snpid</th>
+<th align="right">aaf</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">1:10000:C:A</td>
+<td align="right">0.3468</td>
+</tr>
+<tr class="even">
+<td align="left">1:11000:T:C</td>
+<td align="right">0.0159</td>
+</tr>
+<tr class="odd">
+<td align="left">1:12000:T:C</td>
+<td align="right">0.2651</td>
+</tr>
+<tr class="even">
+<td align="left">1:13000:T:C</td>
+<td align="right">0.2966</td>
+</tr>
+<tr class="odd">
+<td align="left">1:14000:G:C</td>
+<td align="right">0.2040</td>
+</tr>
+<tr class="even">
+<td align="left">1:15000:A:C</td>
+<td align="right">0.5236</td>
+</tr>
+<tr class="odd">
+<td align="left">1:16000:G:A</td>
+<td align="right">0.4246</td>
+</tr>
+<tr class="even">
+<td align="left">1:17000:C:A</td>
+<td align="right">0.4434</td>
+</tr>
+<tr class="odd">
+<td align="left">1:18000:C:G</td>
+<td align="right">0.2655</td>
+</tr>
+<tr class="even">
+<td align="left">1:19000:T:G</td>
+<td align="right">0.2446</td>
+</tr>
+</tbody>
+</table>
+<hr />
+</div>
+</div>
+<div id="choosing-a-reader" class="section level1">
+<h1>Choosing a reader</h1>
+<ul>
+<li><strong><code>getbd5snp</code></strong> — use when reading a small
+number of SNPs, or when simplicity matters more than speed.</li>
+<li><strong><code>getbd5snp_buf</code></strong> — use in loops where
+allocation overhead is measurable but the file seek cost is
+acceptable.</li>
+<li><strong><code>getbd5snp_con</code></strong> — use when reading all
+or most SNPs sequentially and elapsed time is important. The persistent
+connection avoids both the allocation and the file open/close on every
+iteration.</li>
+</ul>
+<p>All three functions produce identical results, as confirmed
+below.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">all</span>(aaf <span class="sc">==</span> aaf_buf)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="fu">all</span>(aaf <span class="sc">==</span> aaf_con)</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

@@ -8,11 +8,35 @@
 <meta name="generator" content="pandoc" />
 <meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
 
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 
 
 
 <title>Estimating Imputed R-squares</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
 
 
 
@@ -29,9 +53,6 @@ padding-right: 2em;
 font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
 font-size: 14px;
 line-height: 1.35;
-}
-#header {
-text-align: center;
 }
 #TOC {
 clear: both;
@@ -200,7 +221,8 @@ code > span.st { color: #d14; }
 code > span.co { color: #888888; font-style: italic; } 
 code > span.ot { color: #007020; } 
 code > span.al { color: #ff0000; font-weight: bold; } 
-code > span.fu { color: #900; font-weight: bold; }  code > span.er { color: #a61717; background-color: #e3d2d2; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
 </style>
 
 
@@ -217,28 +239,47 @@ code > span.fu { color: #900; font-weight: bold; }  code > span.er { color: #a61
 
 
 
-<p>A common way to measure the imputation <span class="math inline">\(r^2\)</span> is calculate the variance of the imputed alleles probabilities and divide that by the variance if the alleles were perfectly imputed. An allele is perfectly imputed if <span class="math inline">\(\Pr(a_i = 1)\)</span> equals 0 or 1 for all <span class="math inline">\(i\)</span>.</p>
-<p>The variance of the alleles when are perfectly imputed is <span class="math inline">\(q(1-q)\)</span> where <span class="math inline">\(q\)</span> is the alternate allele frequency. Given the imputation data We do not know what <span class="math inline">\(q\)</span> is the general population. However we can estimate it using the dosage values for each subject. <span class="math display">\[
+<p>A common way to measure the imputation <span class="math inline">\(r^2\)</span> is calculate the variance of the
+imputed alleles probabilities and divide that by the variance if the
+alleles were perfectly imputed. An allele is perfectly imputed if <span class="math inline">\(\Pr(a_i = 1)\)</span> equals 0 or 1 for all <span class="math inline">\(i\)</span>.</p>
+<p>The variance of the alleles when are perfectly imputed is <span class="math inline">\(q(1-q)\)</span> where <span class="math inline">\(q\)</span> is the alternate allele frequency.
+Given the imputation data We do not know what <span class="math inline">\(q\)</span> is the general population. However we
+can estimate it using the dosage values for each subject. <span class="math display">\[
 \hat q = \sum_{i = 1}^{N}\frac{d_i}{2N}
 \]</span> where the dosage is calculated as <span class="math display">\[
 d_i = \frac{\Pr(g_i = 1) + 2\Pr(g_i=2)}{2}
-\]</span> Another problem with the dosage data is we don’t have the probabilities for each allele. Instead we have <span class="math inline">\(\Pr(g_i=0), \Pr(g_i=1),\)</span> and <span class="math inline">\(\Pr(g_i=2)\)</span>. If we assume that a subject’s two allelic probabilities, <span class="math inline">\(q_1, q_2\)</span> are independently imputed we know the following <span class="math display">\[
+\]</span> Another problem with the dosage data is we don’t have the
+probabilities for each allele. Instead we have <span class="math inline">\(\Pr(g_i=0), \Pr(g_i=1),\)</span> and <span class="math inline">\(\Pr(g_i=2)\)</span>. If we assume that a subject’s
+two allelic probabilities, <span class="math inline">\(q_1, q_2\)</span>
+are independently imputed we know the following <span class="math display">\[
 q_1(1-q2) + (1-q_1)q_2 = \Pr(g=1)
 \]</span> and <span class="math display">\[
 q_1 q_2 = \Pr(g=2)
-\]</span> These equations can be solved resulting in the following values <span class="math display">\[
+\]</span> These equations can be solved resulting in the following
+values <span class="math display">\[
 q_1 = \frac{d - \sqrt{d^2 - \Pr(g = 2)}}{2}\\%
 q_2 = \frac{d + \sqrt{d^2 - \Pr(g = 2)}}{2}
-\]</span> There can be some problems using the above equations. Sometimes the value inside the radical can be negative. This can be caused by roundoff error. If the value is negative and close to zero, the value can be set to zero.</p>
-<p><strong>Note:</strong> The documentation for minimac and Impute 2 indicate that the imputation values for the two alleles are imputed independently.</p>
-<p>Since each subject has two alleles we can let <span class="math inline">\(q_1\)</span> to <span class="math inline">\(q_N\)</span> represent the first allele of each subject and <span class="math inline">\(q_{N+1}\)</span> to <span class="math inline">\(q_{2N}\)</span> represent the second allele. Given this we can calculate all the <span class="math inline">\(q\)</span>’s as follows <span class="math display">\[
+\]</span> There can be some problems using the above equations.
+Sometimes the value inside the radical can be negative. This can be
+caused by roundoff error. If the value is negative and close to zero,
+the value can be set to zero.</p>
+<p><strong>Note:</strong> The documentation for minimac and Impute 2
+indicate that the imputation values for the two alleles are imputed
+independently.</p>
+<p>Since each subject has two alleles we can let <span class="math inline">\(q_1\)</span> to <span class="math inline">\(q_N\)</span> represent the first allele of each
+subject and <span class="math inline">\(q_{N+1}\)</span> to <span class="math inline">\(q_{2N}\)</span> represent the second allele. Given
+this we can calculate all the <span class="math inline">\(q\)</span>’s
+as follows <span class="math display">\[
 q_i = \left\{\begin{array}{ll}%
 \frac{d_i - \sqrt{d_i^2 - 4\Pr(g_i = 2)}}{2} &amp; \; 0&lt;i\leq N\\%
 \frac{d_i + \sqrt{d_i^2 - 4\Pr(g_i = 2)}}{2} &amp; \; N&lt;i\leq 2N %
 \end{array}\right.
-\]</span> Once the <span class="math inline">\(q\)</span>’s have been calculated, the imputation <span class="math inline">\(r^2\)</span> can be estimated as follows</p>
+\]</span> Once the <span class="math inline">\(q\)</span>’s have been
+calculated, the imputation <span class="math inline">\(r^2\)</span> can
+be estimated as follows</p>
 <p><span class="math display">\[
-\hat r^2 = \frac{\sum_{i = 1}^{2N}\frac{(q_i - \hat q)^2}{2N}}{\hat q(1 - \hat q)}
+\hat r^2 = \frac{\sum_{i = 1}^{2N}\frac{(q_i - \hat q)^2}{2N}}{\hat q(1
+- \hat q)}
 \]</span></p>
 
 

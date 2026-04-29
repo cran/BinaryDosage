@@ -1,4 +1,4 @@
-## ---- include = FALSE---------------------------------------------------------
+## ----include = FALSE----------------------------------------------------------
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>"
@@ -7,7 +7,7 @@ knitr::opts_chunk$set(
 ## ----setup--------------------------------------------------------------------
 library(BinaryDosage)
 
-## ---- eval = T, echo = T, message = F, warning = F, tidy = T------------------
+## ----eval = T, echo = T, message = F, warning = F, tidy = T-------------------
 bd1afile <- system.file("extdata", "vcf1a.bdose", package = "BinaryDosage")
 bd1bfile <- system.file("extdata", "vcf1b.bdose", package = "BinaryDosage")
 bd1file <- tempfile()
