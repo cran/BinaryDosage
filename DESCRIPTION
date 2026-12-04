@@ -1,6 +1,6 @@
 Package: BinaryDosage
 Title: Creates, Merges, and Reads Binary Dosage Files
-Version: 2.0.0
+Version: 2.1.0
 Authors@R: 
     c(person(given = "John",
              family = "Morrison",
@@ -31,7 +31,7 @@ RoxygenNote: 7.3.3
 LinkingTo: Rcpp
 Imports: Rcpp, digest, prodlim
 NeedsCompilation: yes
-Packaged: 2026-04-24 19:52:03 UTC; jmorr
+Packaged: 2026-12-04 21:52:21 UTC; jmorr
 Author: John Morrison [aut, cre],
   NCI [fnd] (CA196559),
   NCI [fnd] (CA201407),
@@ -39,4 +39,4 @@ Author: John Morrison [aut, cre],
   NHLBI [fnd] (HL115606)
 Maintainer: John Morrison <jmorr@usc.edu>
 Repository: CRAN
-Date/Publication: 2026-04-29 18:10:02 UTC
+Date/Publication: 2026-12-04 23:10:50 UTC
